@@ -116,12 +116,12 @@ def prune(h, T, Z=None):
         changed = False
         occ = set().union(*A)
         good = {Q for Q, w in h.QS if w is None or w in occ}
-        for i in range(m):                                               # rule (R1)
+        for i in range(m):                                               # by (P1)
             for t in list(A[i]):
                 single = t == T[i] if Z is None else i in Z
                 if not any(not Q & t and (met[Q] == ALL or (single and met[Q] == ALL ^ (1 << i))) for Q in good):
                     A[i].remove(t); changed = True
-        for s, I, bound in h.star:                                       # rule (R2)
+        for s, I, bound in h.star:                                       # by (P3)
             J = [i for i in range(m) if T[i] & s and not any(t & s and t & I for t in A[i])]
             if len(J) > bound:
                 return None
