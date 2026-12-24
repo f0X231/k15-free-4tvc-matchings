@@ -1,23 +1,32 @@
 # Computer-Assisted Verification for Perfect Matchings in \(K_{1,5}\)-free \(4\)-Total Domination Vertex Critical Graphs
 
 This repository contains the verification scripts accompanying the paper:
-> **Perfect matchings in \(K_{1,5}\)-free \(4\)-total domination vertex critical graphs**  
+> **A perfect matching in \(K_{1,5}\)-free \(4\)-total domination vertex critical graphs**  
 > Apichai Siripitakchai and Pawaton Kaemawichanurat  
-> Department of Mathematics, Faculty of Science, King Mongkut's University of Technology Thonburi
+> Department of Computer Science, Faculty of Science, Ramkhamhaeng University (A. Siripitakchai)  
+> Department of Mathematics, Faculty of Science, King Mongkut's University of Technology Thonburi (P. Kaemawichanurat)
 
 ## Overview
 
-In **Lemma 3.5**, we analyze the structure of a cut set \(S\) of size \(\vert{}S\vert{} = 8\) when \(G - S\) has at least \(10\) odd components. This repository provides two complementary verification scripts:
+Two lemmas of the paper have computer-assisted proofs: **Lemma 5** (\(\vert{}S\vert{} = 5\)) and **Lemma 8** (\(\vert{}S\vert{} = 8\)). The pseudocode is in Appendices A and B of the paper.
+
+### Lemma 5
+
+**Exhaustive search (`scripts/lemma5_exhaustive.py`):** implements **Algorithm 1** (Claim 4 of Lemma 5). It assumes that \(\vert{}S\vert{} = 5\) and that \(G - S\) has \(7\) components, and checks all graphs \(G[S]\) with maximum degree at most \(2\) and all \(151652\) configurations \((T_1, \dots, T_7)\), where \(T_i = N_S(C_i)\). No configuration survives. The script uses only the Python standard library.
+
+### Lemma 8
+
+In **Lemma 8**, we analyze the structure of a cut set \(S\) of size \(\vert{}S\vert{} = 8\) when \(G - S\) has at least \(10\) odd components. Two complementary scripts are used:
 
 1. **Exhaustive Graph Classification (`scripts/lemma35_graph_classification.py`):**  
-   Implements **Algorithm 1** (Claim 12) from the paper to exhaustively filter all non-isomorphic \(8\)-vertex graphs through four necessary structural conditions:
+   Implements **Algorithm 2** (Claim 11) from the paper to exhaustively filter all non-isomorphic \(8\)-vertex graphs through four necessary structural conditions:
    - **(\(\mathcal{F}_1\)) Degree & Clique Bound:** \(\Delta(H) \le 4\) and \(H\) is \(K_4\)-free (\(2368\) graphs).
    - **(\(\mathcal{F}_2\)) Distinct \(D_s\) Families:** Existence of pairwise distinct connected \(3\)-subsets \(D_s \subseteq V(H) \setminus N_H[s]\) dominating \(V(H) \setminus \{s\}\) for all \(s \in V(H)\), checked via bipartite matching (\(30\) graphs).
    - **(\(\mathcal{F}_3\)) Connected Dominating Triples:** \(\vert{}\mathcal{D}(H)\vert{} \ge 10\), where \(\mathcal{D}(H)\) is the family of connected dominating \(3\)-sets of \(H\) (\(16\) graphs).
    - **(\(\mathcal{F}_4\)) Close-Pair Avoidance:** Existence of a valid tuple \((D_0, \dots, D_7)\) such that no \(D_s\) and at least \(10\) sets in \(\mathcal{D}(H)\) contain a forbidden *close pair* (\(3\) graphs: \(H_1, H_2, H_3\)).
 
 2. **Component-Level SAT Verification (`scripts/lemma35_counting_check.py`):**  
-   Provides an independent cross-check using the `CaDiCaL` SAT solver (`python-sat`) at the level of \(S\) and the \(10\) components of \(G - S\), confirming that none of \(H_1, H_2, H_3\) can be realized (in agreement with the hand proofs in Claims 13–15).
+   Provides an independent cross-check using the `CaDiCaL` SAT solver (`python-sat`) at the level of \(S\) and the \(10\) components of \(G - S\), confirming that none of \(H_1, H_2, H_3\) can be realized (in agreement with the hand proofs in Claims 12–14).
 
 ## Requirements & Installation
 
@@ -28,7 +37,7 @@ In **Lemma 3.5**, we analyze the structure of a cut set \(S\) of size \(\vert{}S
 ### Quick Setup
 
 ```bash
-git clone https://github.com
+git clone https://github.com/f0X231/k15-free-4tvc-matchings.git
 cd k15-free-4tvc-matchings
 
 python3 -m venv .venv
@@ -38,22 +47,36 @@ pip install -r requirements.txt
 
 ## Usage
 
-Run both verification scripts from the root directory:
+Run the scripts from the root directory:
 
 ```bash
-# 1. Exhaustive classification of G[S] (Claim 12)
+# 1. Lemma 5: exhaustive search (Claim 4)
+python scripts/lemma5_exhaustive.py
+
+# 2. Lemma 8: exhaustive classification of G[S] (Claim 11)
 python scripts/lemma35_graph_classification.py
 
-# 2. Independent component-level SAT check (Claims 13-15)
+# 3. Lemma 8: independent component-level SAT check (Claims 12-14)
 python scripts/lemma35_counting_check.py
 ```
 
-- **Execution time:** ~1 second for `lemma35_graph_classification.py` with `nauty-geng` installed (~15–30 seconds using the pure-Python fallback), and ~1–2 seconds for `lemma35_counting_check.py`.
+- **Execution time:** ~20 seconds for `lemma5_exhaustive.py`, ~1 second for `lemma35_graph_classification.py` with `nauty-geng` installed (~15–30 seconds using the pure-Python fallback), and ~1–2 seconds for `lemma35_counting_check.py`.
 
 ## Expected Output
 
-### 1. Graph Classification (`lemma35_graph_classification.py`)
-Verifies the exact reduction sequence (\(2368 \to 30 \to 16 \to 3\)), confirms isomorphism with the target graphs \(H_1, H_2, H_3\) defined in Claim 12, and outputs a canonical valid witness \(\{D_{s_0}, \dots, D_{s_7}\}\) for each:
+### 1. Exhaustive search for Lemma 5 (`lemma5_exhaustive.py`)
+Prints the reduction 11 graphs → 7 graphs → 4 configurations → 0:
+
+```text
+|G1| = 11,  |G2| = 7
+configurations (T_1,...,T_7) per graph: 151652
+...
+total: |L| = 4, |R| = 0
+Lemma 5 verified: no configuration survives.
+```
+
+### 2. Graph Classification (`lemma35_graph_classification.py`)
+Verifies the exact reduction sequence (\(2368 \to 30 \to 16 \to 3\)), confirms isomorphism with the target graphs \(H_1, H_2, H_3\) defined in Claim 11, and outputs a canonical valid witness \(\{D_{s_0}, \dots, D_{s_7}\}\) for each:
 
 ```text
 Summary Counts: |F1| = 2368, |F2| = 30, |F3| = 16, |F4| = 3
@@ -78,7 +101,7 @@ Valid close-pair-free sets in D(H): 10 >= 10
 ...
 ```
 
-### 2. Component-Level SAT Check (`lemma35_counting_check.py`)
+### 3. Component-Level SAT Check (`lemma35_counting_check.py`)
 Confirms unsatisfiability for all three candidate graphs:
 
 ```text
@@ -87,7 +110,7 @@ Candidate H1: SAT = False (Expected: False / UNSAT)
 Candidate H2: SAT = False (Expected: False / UNSAT)
 Candidate H3: SAT = False (Expected: False / UNSAT)
 
-All 3 candidates are UNSATISFIABLE. Claims 13-15 independently confirmed!
+All 3 candidates are UNSATISFIABLE. Claims 12-14 independently confirmed!
 ```
 
 ## License

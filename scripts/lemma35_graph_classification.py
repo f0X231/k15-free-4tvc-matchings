@@ -1,7 +1,7 @@
 """
 lemma35_graph_classification.py
-Computer-assisted verification for Lemma 3.5 (Claim 12).
-Matches the Pseudocode in the paper line-by-line.
+Computer-assisted verification for Lemma 8, Claim 11 (Algorithm 2 in Appendix B of the paper).
+Matches the pseudocode in the paper line-by-line.
 """
 import itertools as it
 import shutil
@@ -11,7 +11,7 @@ from networkx.algorithms import bipartite
 
 V = list(range(8))
 
-# Target graphs H1, H2, H3 defined in Claim 12
+# Target graphs H1, H2, H3 defined in Claim 11
 TARGET_EDGES = {
     "H1": [(0,3),(0,4),(0,6),(1,3),(1,5),(1,6),(2,4),(2,5),(2,6),(2,7),(3,6),(3,7),(4,7),(5,7)],
     "H2": [(0,3),(0,4),(0,6),(0,7),(1,3),(1,5),(1,6),(2,4),(2,5),(2,6),(3,5),(3,7),(4,7),(5,7)],
@@ -21,8 +21,7 @@ TARGET_EDGES = {
 def generate_f1_graphs():
     """Step 1 (F1): All non-isomorphic graphs on 8 vertices with Delta(H) <= 4 and no K4."""
     if shutil.which('nauty-geng'):
-        # Fast generation using nauty-geng (-k: triangle-free? No, -k is chordal! Wait: -k is NOT no-K4, let's check!)
-        # Note: In nauty-geng, -k means "no K4" (clique number <= 3).
+        # Fast generation using nauty-geng (-k: no K4, -D4: maximum degree at most 4)
         cmd = ['nauty-geng', '-q', '-k', '-D4', '8']
         g6s = subprocess.run(cmd, capture_output=True, text=True, check=True).stdout.split()
         return [nx.from_graph6_bytes(g.encode()) for g in g6s]
@@ -125,7 +124,7 @@ def classify_graphs():
     print(f"Summary Counts: |F1| = {len(F1)}, |F2| = {len(F2)}, |F3| = {len(F3)}, |F4| = {len(F4)}\n")
     assert (len(F1), len(F2), len(F3), len(F4)) == (2368, 30, 16, 3), "Count mismatch!"
 
-    # Canonical verification against H1, H2, H3 in Claim 12
+    # Canonical verification against H1, H2, H3 in Claim 11
     for name, edges in TARGET_EDGES.items():
         H_target = nx.Graph()
         H_target.add_nodes_from(V)

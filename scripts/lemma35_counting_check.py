@@ -1,6 +1,6 @@
 """
 lemma35_counting_check.py
-Independent component-level SAT verification for Lemma 3.5 (Claims 13-15).
+Independent component-level SAT verification for Lemma 8 (Claims 12-14).
 Confirms that none of the three candidate graphs H1, H2, H3 for G[S]
 can be extended to 10 components under K_{1,5}-freeness and 4-cvc properties.
 Requires: python-sat (pip install python-sat)
@@ -54,7 +54,7 @@ def verify_candidate_unsat(name, edges):
     for c in COMPS:
         add_atleast([x[(s, c)] for s in S], 2)
 
-    # 3. Claim 10 (K_{1,5}-freeness with independent set I in N_S(s)):
+    # 3. Claim 9 (K_{1,5}-freeness with independent set I in N_S(s)):
     # |I| + |C(s) \ C(I)| <= 4  <=>  number of c in C(s) missed by I is <= 4 - |I|
     for s in S:
         Ns = list(adj_S[s])
@@ -106,7 +106,7 @@ def verify_candidate_unsat(name, edges):
         add_atleast(row, 1)
         add_atmost(row, 1)
 
-    # 6. Claim 7: Every component c in COMPS has a representative vertex v_c in V(c)
+    # 6. Claim 8: Every component c in COMPS has a representative vertex v_c in V(c)
     # whose D_{v_c} in T3 dominates S and covers at least 9 components (all except possibly c)
     dc_vars = {}
     dom_S_T3 = [D for D in T3 if all(v in D or (adj_S[v] & set(D)) for v in S)]
@@ -122,7 +122,7 @@ def verify_candidate_unsat(name, edges):
         add_atleast(row, 1)
         add_atmost(row, 1)
 
-    # 7. Lemma 2(2): All 18 sets {D_s : s in S} U {D_{v_c} : c in COMPS} must be pairwise distinct
+    # 7. Lemma 1(2): All 18 sets {D_s : s in S} U {D_{v_c} : c in COMPS} must be pairwise distinct
     for D in T3:
         all_uses = [ds_vars[(s, D)] for s in S if (s, D) in ds_vars] + \
                    [dc_vars[(c, D)] for c in COMPS if (c, D) in dc_vars]
@@ -138,4 +138,4 @@ if __name__ == "__main__":
     print("Running component-level SAT check for H1, H2, H3...")
     for name, edges in CANDIDATES.items():
         verify_candidate_unsat(name, edges)
-    print("\nAll 3 candidates are UNSATISFIABLE. Claims 13-15 independently confirmed!")
+    print("\nAll 3 candidates are UNSATISFIABLE. Claims 12-14 independently confirmed!")
